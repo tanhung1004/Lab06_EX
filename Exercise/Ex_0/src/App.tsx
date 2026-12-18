@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { SignInDialog } from './auth/SignInDialog';
 import { useAuth } from './auth/useAuth';
+import { pusherConfig } from './env';
+import { PostStream } from './feed/PostStream';
+import { StoriesStrip } from './feed/StoriesStrip';
+import { useFeed } from './feed/useFeed';
+import { EvidenceUploadForm } from './upload/EvidenceUploadForm';
 
 export function App() {
   const { user, loading, configured, authClient } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
+  const feed = useFeed();
 
   return (
     <main className="shell">
@@ -48,29 +54,42 @@ export function App() {
             <div className="orbit-core">L<span>+</span></div>
             <span className="orbit-node node-one">01</span><span className="orbit-node node-two">02</span><span className="orbit-node node-three">03</span>
           </div>
-          <div className="hero-card-bottom"><span>Open stories</span><strong>Feed đang khởi tạo</strong></div>
+          <div className="hero-card-bottom"><span>Open stories</span><strong>{feed.posts.length} bài đăng trong feed</strong></div>
         </div>
       </section>
 
       <section className="notice" aria-label="Trạng thái dịch vụ">
         <span className="notice-icon" aria-hidden="true">i</span>
         <p>
-          {configured
-            ? 'Firebase Authentication đã sẵn sàng.'
-            : 'Đang ở chế độ xem trước. Thêm cấu hình Firebase trong .env.local để bật đăng nhập.'}
+          {!configured
+            ? 'Thêm cấu hình Firebase trong .env.local để bật đăng nhập.'
+            : !pusherConfig
+              ? 'Firebase đã sẵn sàng; thêm Pusher env để bật feed realtime.'
+              : 'Firebase Authentication và Pusher đã được cấu hình.'}
         </p>
       </section>
 
-      <section className="feed-placeholder" id="feed" aria-labelledby="feed-title">
+      <section className="feed-section" id="feed" aria-labelledby="feed-title">
         <div className="section-heading">
           <div><p className="eyebrow">THE COMMUNITY</p><h2 id="feed-title">Bảng tin cộng đồng</h2></div>
-          <span className="feed-count">Exercise 0 · React 19</span>
+          <span className="feed-count">{feed.posts.length} bài đăng</span>
         </div>
-        <div className="empty-state">
-          <div className="empty-icon" aria-hidden="true">✳</div>
-          <h3>Feed sẵn sàng để kết nối</h3>
-          <p>Bài đăng và cập nhật realtime sẽ xuất hiện sau khi kết nối API và Pusher trong Exercise 1.</p>
-          <button className="button button-outline" type="button" onClick={() => setAuthOpen(true)}>Đăng nhập để tiếp tục</button>
+        <div className="feed-layout">
+          <div className="feed-main">
+            <StoriesStrip posts={feed.posts} currentUserName={user?.displayName} />
+            <EvidenceUploadForm onCreated={feed.insertPost} />
+            <PostStream posts={feed.posts} loading={feed.loading} error={feed.error} onRetry={() => void feed.reload()} />
+          </div>
+          <aside className="feed-sidebar" aria-label="Giới thiệu bảng tin">
+            <div className="sidebar-card">
+              <p className="eyebrow">ABOUT THIS FEED</p>
+              <h3>Thông tin có ích bắt đầu từ sự rõ ràng.</h3>
+              <p>Chia sẻ nguồn, ngữ cảnh và hình ảnh bạn có quyền đăng. Cộng đồng có thể cùng xem xét từng cập nhật.</p>
+              <div className="sidebar-rule"><span>01</span><span>Read with context</span></div>
+              <div className="sidebar-rule"><span>02</span><span>Verify before sharing</span></div>
+            </div>
+            <div className="sidebar-note"><span className="notice-icon" aria-hidden="true">i</span><p>Feed hiển thị dữ liệu do API cung cấp. Delta Pusher cập nhật từng bài, không tải lại toàn bộ danh sách.</p></div>
+          </aside>
         </div>
       </section>
 

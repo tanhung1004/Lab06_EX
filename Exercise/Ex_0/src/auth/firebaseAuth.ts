@@ -38,5 +38,10 @@ export function createFirebaseAuthClient(): AuthClient | null {
     async signOut() {
       await signOut(auth);
     },
+    async getIdToken() {
+      const user = auth.currentUser;
+      if (!user) throw new Error('Sign in is required for this action.');
+      return user.getIdToken();
+    },
   };
 }

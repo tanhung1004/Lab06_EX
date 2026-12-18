@@ -1,7 +1,9 @@
 import { useId, useState, type FormEvent } from 'react';
 import { uploadAvatar } from '../api/client';
+import { useAuth } from '../auth/useAuth';
 
 export function AvatarUpload({ onUploaded }: { onUploaded: (url: string) => void }) {
+  const { authClient } = useAuth();
   const inputId = useId();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -19,7 +21,9 @@ export function AvatarUpload({ onUploaded }: { onUploaded: (url: string) => void
     setBusy(true);
     setMessage('');
     try {
-      onUploaded(await uploadAvatar(file));
+      if (!authClient) throw new Error('Firebase chưa được cấu hình.');
+      const accessToken = await authClient.getIdToken();
+      onUploaded(await uploadAvatar(file, accessToken));
       setMessage('Ảnh đại diện đã được cập nhật.');
       form.reset();
     } catch (error) {
