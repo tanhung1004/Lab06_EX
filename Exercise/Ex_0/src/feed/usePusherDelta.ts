@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import Pusher from 'pusher-js';
+import type Pusher from 'pusher-js';
 import { pusherConfig } from '../env';
 import { FeedDeltaSchema, type FeedDelta } from './post';
 
@@ -8,22 +8,34 @@ const eventName = 'post-delta';
 
 export function usePusherDelta(onDelta: (delta: FeedDelta) => void) {
   useEffect(() => {
-    if (!pusherConfig) return;
+    const config = pusherConfig;
+    if (!config) return;
 
-    const pusher = new Pusher(pusherConfig.key, { cluster: pusherConfig.cluster });
-    const channel = pusher.subscribe(channelName);
+    let disposed = false;
+    let pusher: Pusher | null = null;
+    let channel: ReturnType<Pusher['subscribe']> | null = null;
     const handleDelta = (payload: unknown) => {
       const parsed = FeedDeltaSchema.safeParse(payload);
       if (parsed.success) onDelta(parsed.data);
     };
 
-    channel.bind(eventName, handleDelta);
+    void import('pusher-js').then(({ default: PusherClient }) => {
+      if (disposed) return;
+      pusher = new PusherClient(config.key, { cluster: config.cluster });
+      channel = pusher.subscribe(channelName);
+      channel.bind(eventName, handleDelta);
+    });
 
     return () => {
-      channel.unbind(eventName, handleDelta);
-      channel.unbind_all();
-      pusher.unsubscribe(channelName);
-      pusher.disconnect();
+      disposed = true;
+      if (channel) {
+        channel.unbind(eventName, handleDelta);
+        channel.unbind_all();
+      }
+      if (pusher) {
+        pusher.unsubscribe(channelName);
+        pusher.disconnect();
+      }
     };
   }, [onDelta]);
 }

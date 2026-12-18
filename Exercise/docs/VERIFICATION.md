@@ -14,6 +14,15 @@ Chỉ ghi kết quả từ lệnh đã chạy trên checkout/commit được nê
 | Audit | `npm run audit` | Chưa chạy |  |
 | E2E | `npm run e2e` | Chưa chạy |  |
 
-## Trạng thái hiện tại
+## 2026-12-18 — Exercise 0, working tree trước commit cuối
 
-Tài liệu và khung repo ban đầu đang được soạn; chưa chạy các cổng trên và chưa có package scripts để thực thi.
+| Cổng | Lệnh | Kết quả | Ghi chú/bằng chứng |
+|---|---|---|---|
+| Typecheck | `npm run typecheck` | Đạt | Strict TypeScript cho `Exercise/Ex_0`. |
+| Lint | `npm run lint` | Đạt | ESLint và jsx-a11y/React Hooks rules cho frontend. |
+| Production build | `npm run build` | Đạt | Vite build thành công; Pusher được tách chunk riêng. |
+| Unit tests | — | Chưa chạy | Chưa tạo test suite trong chặng này. |
+| Audit | — | Chưa chạy | MCP audit thuộc Sprint 3. |
+| E2E | — | Chưa chạy | Playwright thuộc Exercise 3. |
+
+Đây là ghi nhận cho Exercise 0; các cổng của toàn repo chưa được thiết lập/chạy.

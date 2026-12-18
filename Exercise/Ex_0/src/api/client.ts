@@ -15,7 +15,7 @@ async function responseError(response: Response): Promise<Error> {
 }
 
 export async function fetchPosts(signal?: AbortSignal): Promise<Post[]> {
-  const response = await fetch(apiUrl('/api/v2/posts'), { signal });
+  const response = await fetch(apiUrl('/api/posts'), { signal });
   if (!response.ok) throw await responseError(response);
 
   const parsed = PostListSchema.safeParse(await response.json());
@@ -41,7 +41,7 @@ export async function uploadAvatar(file: File, accessToken: string, signal?: Abo
 }
 
 export async function createPost(formData: FormData, accessToken: string, signal?: AbortSignal): Promise<Post> {
-  const response = await fetch(apiUrl('/api/v2/posts'), {
+  const response = await fetch(apiUrl('/api/posts'), {
     method: 'POST',
     body: formData,
     headers: { Authorization: `Bearer ${accessToken}` },

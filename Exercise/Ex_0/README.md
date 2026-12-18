@@ -1,6 +1,6 @@
 # Exercise 0 — React client
 
-React 19 + TypeScript strict + Vite frontend for Firebase auth, accessible forms, multipart FormData, and a Pusher-backed social feed.
+React 19 + TypeScript strict + Vite frontend for Firebase auth, accessible forms, native multipart FormData, and a Pusher-backed social feed.
 
 ## Local setup
 
@@ -12,4 +12,25 @@ npm run dev
 
 Fill the public Firebase and Pusher values in `.env.local` when those services are available. `VITE_*` values are bundled into browser code and must never contain server secrets.
 
-The feed expects the API routes documented in `src/api/client.ts`; the backend is implemented in Exercise 1. Without Firebase/Pusher config, the app stays usable as a UI preview and shows a clear service status.
+The app requires Node.js `20.19+` or `22.12+` for the Vite toolchain.
+
+## Client environment
+
+| Variable | Required for | Notes |
+|---|---|---|
+| `VITE_FIREBASE_API_KEY` | Firebase auth | Public Firebase web config only. |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase auth | Set with the other Firebase values. |
+| `VITE_FIREBASE_PROJECT_ID` | Firebase auth | Set with the other Firebase values. |
+| `VITE_FIREBASE_APP_ID` | Firebase auth | Set with the other Firebase values. |
+| `VITE_API_BASE_URL` | API calls | Defaults to `http://127.0.0.1:3000`. |
+| `VITE_PUSHER_KEY` | Realtime feed | Public Pusher key; set together with cluster. |
+| `VITE_PUSHER_CLUSTER` | Realtime feed | Public cluster name. |
+
+## API/realtime contract for Exercise 0
+
+- `GET /api/posts` returns an array matching `PostSchema`.
+- `POST /api/posts` requires `Authorization: Bearer <Firebase ID token>` and multipart fields `caption` and optional `media`; the browser creates the boundary.
+- `POST /api/v2/avatar` requires the same bearer token and multipart field `avatar`.
+- Pusher channel `posts` emits event `post-delta` with `{ type: 'inserted' | 'updated', post }` or `{ type: 'deleted', _id }`.
+
+Without Firebase/Pusher config the page stays usable as a UI preview and reports the missing service. The API is implemented in the backend exercise, so the feed shows an API connection error until that backend is running. Sprint 2 migrates evidence uploads from this multipart route to the signed direct-upload flow and JSON metadata endpoint.
