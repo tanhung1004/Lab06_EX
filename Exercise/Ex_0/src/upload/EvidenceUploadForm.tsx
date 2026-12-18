@@ -1,10 +1,10 @@
 import { useId, useState, type FormEvent } from 'react';
 import { z } from 'zod';
+import { MAX_UPLOAD_BYTES } from '@lab6/contracts';
 import { createPost } from '../api/client';
 import { useAuth } from '../auth/useAuth';
 import type { Post } from '../feed/post';
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const evidenceSchema = z.object({
   caption: z.string().trim().min(1, 'Hãy viết mô tả cho bằng chứng.').max(2_000, 'Mô tả tối đa 2.000 ký tự.'),
   file: z.instanceof(File).nullable(),
@@ -29,6 +29,7 @@ export function EvidenceUploadForm({ onCreated }: EvidenceUploadFormProps) {
   const hintId = useId();
   const errorId = useId();
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -50,14 +51,13 @@ export function EvidenceUploadForm({ onCreated }: EvidenceUploadFormProps) {
 
     setBusy(true);
     setError('');
+    setProgress(0);
     try {
       const accessToken = await authClient.getIdToken();
-      const postData = new FormData();
-      postData.set('caption', parsed.data.caption);
-      if (parsed.data.file) postData.set('media', parsed.data.file, parsed.data.file.name);
-      const created = await createPost(postData, accessToken);
+      const created = await createPost(parsed.data.caption, parsed.data.file, accessToken, setProgress);
       onCreated(created);
       form.reset();
+      setProgress(0);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Không thể đăng bài lúc này.');
     } finally {
@@ -93,6 +93,7 @@ export function EvidenceUploadForm({ onCreated }: EvidenceUploadFormProps) {
         </button>
       </div>
       {error && <p className="form-error composer-error" id={errorId} role="alert">{error}</p>}
+      {busy && progress > 0 && <progress aria-label="Tiến độ tải ảnh" max={100} value={progress}>{progress}%</progress>}
       {!user && <p className="form-hint">Đăng nhập để chia sẻ bài đăng với cộng đồng.</p>}
     </form>
   );

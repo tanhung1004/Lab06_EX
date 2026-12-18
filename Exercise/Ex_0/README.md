@@ -28,9 +28,10 @@ The app requires Node.js `20.19+` or `22.12+` for the Vite toolchain.
 
 ## API/realtime contract for Exercise 0
 
-- `GET /api/posts` returns an array matching `PostSchema`.
-- `POST /api/posts` requires `Authorization: Bearer <Firebase ID token>` and multipart fields `caption` and optional `media`; the browser creates the boundary.
+- `GET /api/v2/posts` returns an array matching the shared `PostSchema`.
+- `POST /api/v2/media/sign` requires `Authorization: Bearer <Firebase ID token>` and JSON `{ mimeType, size }`; it returns a short-lived storage PUT URL.
+- Evidence images upload directly to the signed storage URL. `POST /api/v2/posts` then stores the caption and object metadata as JSON.
 - `POST /api/v2/avatar` requires the same bearer token and multipart field `avatar`.
 - Pusher channel `posts` emits event `post-delta` with `{ type: 'inserted' | 'updated', post }` or `{ type: 'deleted', _id }`.
 
-Without Firebase/Pusher config the page stays usable as a UI preview and reports the missing service. The API is implemented in the backend exercise, so the feed shows an API connection error until that backend is running. Sprint 2 migrates evidence uploads from this multipart route to the signed direct-upload flow and JSON metadata endpoint.
+Set the storage bucket's CORS policy to allow the web origin, `PUT`, and the `Content-Type` header. Without Firebase/Pusher config the page stays usable as a UI preview and reports the missing service. The feed requires the API to be running.
