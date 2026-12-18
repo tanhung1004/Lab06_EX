@@ -3,12 +3,19 @@
   "private": true,
   "version": "0.1.0",
   "engines": { "node": ">=22" },
-  "workspaces": ["Ex_0", "Ex_1", "shared/contracts"],
+  "workspaces": ["Ex_0", "Ex_1", "Ex_2", "Ex_3", "shared/contracts"],
   "scripts": {
     "build:contracts": "npm run build --workspace=@lab6/contracts",
     "dev:web": "npm run dev --workspace=@lab6/web",
     "dev:api": "npm run dev --workspace=@lab6/api",
-    "typecheck": "npm run build:contracts && npm run typecheck --workspace=@lab6/web && npm run typecheck --workspace=@lab6/api",
-    "build": "npm run build:contracts && npm run build --workspace=@lab6/web && npm run build --workspace=@lab6/api"
-  }
+    "dev:mcp": "npm run dev --workspace=@lab6/mcp",
+    "typecheck": "npm run build:contracts && npm run typecheck --workspace=@lab6/web && npm run typecheck --workspace=@lab6/api && npm run typecheck --workspace=@lab6/mcp",
+    "build": "npm run build:contracts && npm run build --workspace=@lab6/web && npm run build --workspace=@lab6/api && npm run build --workspace=@lab6/mcp",
+    "lint": "npm run lint --workspace=@lab6/web",
+    "test": "vitest run --exclude Ex_3/e2e/**",
+    "audit": "npm audit --omit=dev --audit-level=critical",
+    "e2e": "npm run e2e --workspace=@lab6/e2e",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run audit && npm run build && npm run e2e"
+  },
+  "devDependencies": { "vitest": "^4.0.0" }
 }
