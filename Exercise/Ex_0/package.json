@@ -7,13 +7,14 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "npm run build --workspace=@lab6/contracts && vite",
+    "build": "npm run build --workspace=@lab6/contracts && tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b --pretty",
+    "typecheck": "npm run build --workspace=@lab6/contracts && tsc -b --pretty",
     "lint": "eslint ."
   },
   "dependencies": {
+    "@lab6/contracts": "*",
     "firebase": "^13.5.1",
     "pusher-js": "^8.6.0",
     "react": "^19.3.1",

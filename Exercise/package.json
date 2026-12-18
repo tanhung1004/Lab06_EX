@@ -1,0 +1,14 @@
+{
+  "name": "lab6-exercises",
+  "private": true,
+  "version": "0.1.0",
+  "engines": { "node": ">=22" },
+  "workspaces": ["Ex_0", "Ex_1", "shared/contracts"],
+  "scripts": {
+    "build:contracts": "npm run build --workspace=@lab6/contracts",
+    "dev:web": "npm run dev --workspace=@lab6/web",
+    "dev:api": "npm run dev --workspace=@lab6/api",
+    "typecheck": "npm run build:contracts && npm run typecheck --workspace=@lab6/web && npm run typecheck --workspace=@lab6/api",
+    "build": "npm run build:contracts && npm run build --workspace=@lab6/web && npm run build --workspace=@lab6/api"
+  }
+}
