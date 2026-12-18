@@ -17,13 +17,17 @@ async function safeFile(path: string): Promise<string> {
   if (realPath !== repoRoot && !realPath.startsWith(`${repoRoot}${sep}`)) {
     throw new Error('Symlink target must stay inside the repository.');
   }
+  const segments = relative(repoRoot, realPath).split(sep);
+  if (segments.some((segment) => segment === '.git' || segment === 'node_modules' || segment === '.env' || segment.startsWith('.env.'))) {
+    throw new Error('Secrets and dependency files are outside the tool scope.');
+  }
   return realPath;
 }
 
 async function walk(dir: string, results: string[], max: number): Promise<void> {
   if (results.length >= max) return;
   for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (ignored.has(entry.name)) continue;
+    if (ignored.has(entry.name) || entry.name === '.env' || entry.name.startsWith('.env.')) continue;
     const path = resolve(dir, entry.name);
     if (entry.isDirectory()) await walk(path, results, max);
     else if (entry.isFile()) results.push(relative(repoRoot, path).replaceAll(sep, '/'));

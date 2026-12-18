@@ -1,5 +1,18 @@
 # Verification Log
 
+## 2026-12-18 — Ex2/Ex3 working tree
+
+| Gate | Command | Observed result |
+|---|---|---|
+| TypeScript | `npm run typecheck` | Passed for contracts, web, API, and MCP. |
+| Lint | `npm run lint` | Passed for web. MCP and API lint rules are not yet configured. |
+| Unit | `npm run test` | Passed: 2 files, 4 tests. |
+| Build | `npm run build` | Passed for contracts, web, API, and MCP. |
+| Dependency audit | `npm run audit` | Failed: critical MongoDB driver advisories inherited from required Mongoose 8. |
+| E2E | `npm run e2e` | Browser binary missing locally; Chromium installation started. |
+
+The GitHub Actions workflow has not been observed running yet. The audit gate is expected to fail until the Mongoose/driver compatibility decision is resolved; no green CI result is claimed.
+
 Chỉ ghi kết quả từ lệnh đã chạy trên checkout/commit được nêu. Không dùng trạng thái dự kiến làm bằng chứng đạt.
 
 ## Mẫu lần chạy
